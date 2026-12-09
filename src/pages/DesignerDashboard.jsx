@@ -265,8 +265,8 @@ const AddProjectModal = ({ onClose, onAdd, designerId }) => {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-bold text-gray-900 mb-2">Project Title</label>
-              <input
+              <label htmlFor="editor-title" className="block text-sm font-bold text-gray-900 mb-2">Project Title</label>
+              <input id="editor-title"
                 type="text"
                 placeholder="E.g., Modern Minimalist Villa"
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-900 focus:border-brand-accent focus:ring-1 focus:ring-brand-accent outline-none transition-all"
@@ -277,10 +277,10 @@ const AddProjectModal = ({ onClose, onAdd, designerId }) => {
               />
             </div>
             <div>
-              <label className="block text-sm font-bold text-gray-900 mb-2">Location / Place</label>
+              <label htmlFor="editor-place" className="block text-sm font-bold text-gray-900 mb-2">Location / Place</label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-3.5 text-gray-400" size={18} />
-                <input
+                <input id="editor-place"
                   type="text"
                   placeholder="E.g., Jubilee Hills"
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3.5 pl-10 text-gray-900 focus:border-brand-accent focus:ring-1 focus:ring-brand-accent outline-none transition-all"
@@ -293,8 +293,8 @@ const AddProjectModal = ({ onClose, onAdd, designerId }) => {
           </div>
 
           <div>
-             <label className="block text-sm font-bold text-gray-900 mb-2">Project Details</label>
-             <textarea
+             <label htmlFor="editor-description" className="block text-sm font-bold text-gray-900 mb-2">Project Details</label>
+             <textarea id="editor-description"
                placeholder="Describe the scope, the materials used..."
                className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-900 focus:border-brand-accent focus:ring-1 focus:ring-brand-accent outline-none h-28 resize-none transition-all"
                value={form.description}
@@ -660,8 +660,8 @@ const EditProjectModal = ({ project, designerId, onClose, onUpdate }) => {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-bold text-gray-900 mb-2">Project Title</label>
-              <input
+              <label htmlFor="editor-title" className="block text-sm font-bold text-gray-900 mb-2">Project Title</label>
+              <input id="editor-title"
                 type="text"
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-900 focus:border-brand-accent outline-none"
                 value={form.title}
@@ -670,8 +670,8 @@ const EditProjectModal = ({ project, designerId, onClose, onUpdate }) => {
               />
             </div>
             <div>
-              <label className="block text-sm font-bold text-gray-900 mb-2">Location / Place</label>
-              <input
+              <label htmlFor="editor-place" className="block text-sm font-bold text-gray-900 mb-2">Location / Place</label>
+              <input id="editor-place"
                 type="text"
                 className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-900 focus:border-brand-accent outline-none"
                 value={form.place}
@@ -682,8 +682,8 @@ const EditProjectModal = ({ project, designerId, onClose, onUpdate }) => {
           </div>
 
           <div>
-             <label className="block text-sm font-bold text-gray-900 mb-2">Project Details</label>
-             <textarea
+             <label htmlFor="editor-description" className="block text-sm font-bold text-gray-900 mb-2">Project Details</label>
+             <textarea id="editor-description"
                className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-900 focus:border-brand-accent outline-none h-28 resize-none"
                value={form.description}
                onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -1251,7 +1251,7 @@ const DesignerDashboard = () => {
           {logoFile ? (
             <img src={URL.createObjectURL(logoFile)} className="w-full h-full object-cover" />
           ) : resolveMediaUrl(designer?.logo_url) ? (
-            <img src={resolveMediaUrl(designer.logo_url)} className="w-full h-full object-cover" />
+            <img alt="" src={resolveMediaUrl(designer.logo_url)} className="w-full h-full object-cover" />
           ) : (
             <div className="h-full flex items-center justify-center font-bold text-3xl text-gray-400">
               {designer?.name?.[0] || "?"}
@@ -1318,7 +1318,7 @@ const DesignerDashboard = () => {
         <input type="url" placeholder="Official YouTube URL (video_link)" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-gray-900" value={profileForm.video_link} onChange={(e) => setProfileForm({ ...profileForm, video_link: e.target.value })} />
         <input type="url" placeholder="Video Link 2 (Youtube/Vimeo)" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-gray-900" value={profileForm.video_link_2} onChange={(e) => setProfileForm({ ...profileForm, video_link_2: e.target.value })} />
       </div>
-      <button type="submit" disabled={uploading} className="w-full bg-brand-accent hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl disabled:opacity-50 shadow-lg">{uploading ? <Loader2 className="animate-spin mx-auto" /> : "Save Changes"}</button>
+      <button type="submit" disabled={uploading} className="w-full bg-brand-accent hover:bg-orange-600 text-gray-900 font-bold py-3.5 rounded-xl disabled:opacity-50 shadow-lg">{uploading ? <Loader2 className="animate-spin mx-auto" /> : "Save Changes"}</button>
     </form>
   );
 
@@ -1327,29 +1327,33 @@ const DesignerDashboard = () => {
 
   return (
     <div className="relative min-h-screen bg-gray-50">
-      <div className={`min-h-screen bg-gray-50 flex flex-col md:flex-row text-gray-900 overflow-hidden relative transition-all duration-300 ${isLockedOut ? "blur-sm pointer-events-none select-none opacity-60" : ""}`}>
-        {adminDesignerId && (
-          <div className="absolute top-0 left-0 w-full bg-blue-600 text-white p-2 text-center text-xs font-bold flex items-center justify-center gap-2 z-[100] shadow-md">
-            <ShieldAlert size={14} /> ADMIN OVERRIDE MODE: You are managing {designer?.name}'s profile.
-            <button onClick={() => navigate("/admin")} className="ml-4 underline hover:text-blue-200">Exit to Admin Panel</button>
-          </div>
-        )}
+      {adminDesignerId && (
+        <div className="flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-blue-600 px-4 py-2 text-center text-xs font-bold text-white">
+          <span className="inline-flex min-w-0 items-center gap-2">
+            <ShieldAlert size={14} className="shrink-0" />
+            <span className="break-words">ADMIN OVERRIDE MODE: You are managing {designer?.name}'s profile.</span>
+          </span>
+          <button onClick={() => navigate("/admin")} className="min-h-8 shrink-0 underline hover:text-blue-200">Exit to Admin Panel</button>
+        </div>
+      )}
+      <div className={`min-h-screen bg-gray-50 flex flex-col md:flex-row text-gray-900 relative transition-all duration-300 ${isLockedOut ? "blur-sm pointer-events-none select-none opacity-60" : ""}`}>
 
-        <nav className={`md:hidden fixed bottom-0 w-full bg-white border-t border-gray-200 z-50 flex justify-around p-3 safe-area-bottom shadow-2xl ${adminDesignerId ? 'pb-8' : ''}`}>
+
+        <nav className="md:hidden fixed bottom-0 w-full bg-white border-t border-gray-200 z-50 flex justify-around p-3 safe-area-bottom shadow-2xl">
           <button onClick={() => setActiveTab(isAdminOverride ? "overview" : "leads")} className={`flex flex-col items-center gap-1 ${activeTab === (isAdminOverride ? "overview" : "leads") ? "text-brand-accent" : "text-gray-500"}`}><Users size={20} /><span className="text-[10px]">{isAdminOverride ? "Overview" : "Leads"}</span></button>
           <button onClick={() => setActiveTab("projects")} className={`flex flex-col items-center gap-1 ${activeTab === "projects" ? "text-brand-accent" : "text-gray-500"}`}><ImageIcon size={20} /><span className="text-[10px]">Work</span></button>
           <button onClick={() => setActiveTab("settings")} className={`flex flex-col items-center gap-1 ${activeTab === "settings" ? "text-brand-accent" : "text-gray-500"}`}><Settings size={20} /><span className="text-[10px]">Profile</span></button>
         </nav>
         
-        <div className={`md:hidden fixed top-0 w-full bg-white border-b border-gray-200 z-40 p-4 flex justify-between items-center ${adminDesignerId ? 'mt-8' : ''}`}>
+        <div className="md:hidden relative w-full bg-white border-b border-gray-200 z-40 p-4 flex justify-between items-center">
           <div className="flex items-center gap-2 text-brand-accent font-bold text-lg"><Briefcase size={20} /> Dashboard</div>
-          <button onClick={handleLogout} className="bg-red-50 text-red-500 p-2 rounded-lg border border-red-100"><LogOut size={18} /></button>
+          <button aria-label="Log out" onClick={handleLogout} className="bg-red-50 text-red-500 p-2 rounded-lg border border-red-100"><LogOut size={18} /></button>
         </div>
 
-        <aside className={`hidden md:flex w-72 bg-white border-r border-gray-200 flex-col p-6 sticky top-0 h-screen overflow-y-auto ${adminDesignerId ? 'pt-12' : ''}`}>
+        <aside className="hidden md:flex md:w-52 lg:w-72 shrink-0 bg-white border-r border-gray-200 flex-col p-4 lg:p-6 sticky top-20 h-[calc(100dvh-5rem)] overflow-y-auto">
           <div className="flex flex-col items-center mb-10 text-center">
             <div className="w-24 h-24 bg-gray-100 rounded-full mb-4 border-2 border-gray-200 overflow-hidden shadow-sm">
-              {resolveMediaUrl(designer?.logo_url) ? <img src={resolveMediaUrl(designer.logo_url)} className="w-full h-full object-cover" /> : <div className="h-full flex items-center justify-center font-bold text-3xl text-gray-400">{designer?.name?.[0]}</div>}
+              {resolveMediaUrl(designer?.logo_url) ? <img alt="" src={resolveMediaUrl(designer.logo_url)} className="w-full h-full object-cover" /> : <div className="h-full flex items-center justify-center font-bold text-3xl text-gray-400">{designer?.name?.[0]}</div>}
             </div>
             <h2 className="text-gray-900 font-bold text-lg truncate w-full">{designer?.name}</h2>
             <span className="text-emerald-700 bg-emerald-50 border border-emerald-200 text-[10px] font-bold tracking-widest uppercase px-2 py-1 rounded mt-2">Verified Partner</span>
@@ -1362,7 +1366,7 @@ const DesignerDashboard = () => {
           <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-red-600 hover:bg-red-50 mt-auto border border-transparent hover:border-red-200 transition-colors"><LogOut size={20} /> Sign Out</button>
         </aside>
         
-        <main className={`flex-1 p-4 md:p-10 mt-16 md:mt-0 mb-20 md:mb-0 overflow-y-auto h-[calc(100vh-140px)] md:h-screen ${adminDesignerId ? 'md:pt-16' : ''}`}>
+        <main className="flex-1 min-w-0 p-4 lg:p-10 mb-24 md:mb-0">
           
           {/* --- 7-DAY EXPIRY WARNING BANNER --- */}
           {showWarningBanner && !isAdminOverride && (
@@ -1473,7 +1477,7 @@ const DesignerDashboard = () => {
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 mb-2">Your portfolio is empty</h3>
                     <p className="text-gray-500 mb-6 max-w-sm mx-auto">Upload your first project to start getting noticed by homeowners.</p>
-                    <button onClick={() => setShowAddProjectModal(true)} className="bg-brand-accent hover:bg-orange-600 text-white px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 transition-colors shadow-lg"><Plus size={18} /> Add Your First Project</button>
+                    <button onClick={() => setShowAddProjectModal(true)} className="bg-brand-accent hover:bg-orange-600 text-gray-900 px-6 py-3 rounded-xl font-bold inline-flex items-center gap-2 transition-colors shadow-lg"><Plus size={18} /> Add Your First Project</button>
                   </div>
                 ) : (
                   projects.map((proj) => <ProjectCard key={proj.id} proj={proj} onDelete={handleDeleteProject} onEdit={setEditingProject} />)

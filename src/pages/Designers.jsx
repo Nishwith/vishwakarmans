@@ -72,10 +72,10 @@ const CityDropdown = ({ selectedCity, setSelectedCity, cities }) => {
   };
 
   return (
-    <div className="w-full md:w-52 relative" ref={dropdownRef}>
+    <div className="w-full xl:w-52 relative" ref={dropdownRef}>
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}
         className={`w-full bg-gray-50 border rounded-xl py-3 px-4 flex items-center justify-between text-sm font-medium text-gray-900 transition-all cursor-pointer ${
           isOpen || selectedCity !== "All"
             ? "border-brand-accent ring-2 ring-brand-accent/20 bg-white"
@@ -163,11 +163,21 @@ const Designers = ({
   const [minRating, setMinRating] = useState(0);
   const [minExperience, setMinExperience] = useState(0);
   const [minProjects, setMinProjects] = useState(0);
+  const filterTrigger = useRef(null);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   // COMPARE TOOL STATE
   const [isCompareMode, setIsCompareMode] = useState(false);
   const [selectedCompareIds, setSelectedCompareIds] = useState([]);
+  const compareToggle = useRef(null);
+  const previousCompareMode = useRef(isCompareMode);
+
+  useEffect(() => {
+    if (previousCompareMode.current !== isCompareMode) {
+      compareToggle.current?.focus({ preventScroll: true });
+      previousCompareMode.current = isCompareMode;
+    }
+  }, [isCompareMode]);
 
   const cities = [
     "All",
@@ -605,6 +615,10 @@ const Designers = ({
     return count;
   }, [minRating, minExperience, minProjects, sortBy]);
 
+  const mobileFilterCount = activeAdvancedFilterCount
+    + Number(selectedCity !== "All") + Number(selectedType.toLowerCase() !== "all")
+    + Number(sortBy !== "featured" && sortBy !== "distance") + Number(radiusKm !== 50);
+
   // Handle Clear Filters
   const clearFilters = () => {
     setSearchTerm("");
@@ -619,12 +633,12 @@ const Designers = ({
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-6 md:px-8 md:py-10">
+    <div className="min-h-screen bg-gray-50 px-4 pt-6 pb-20 md:px-8 md:pt-10 md:pb-24">
       {/* HEADER */}
       {!hideHeader && (
-        <div className="max-w-7xl mx-auto mb-8 md:mb-10 text-center">
+        <div className="max-w-7xl mx-auto mb-5 md:mb-10 text-center">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 animate-fade-in">
-            Find Your Perfect <span className="text-brand-accent">Designer</span>
+            Find Your Perfect <span className="text-orange-600">Designer</span>
           </h1>
           <p className="text-gray-500 text-base sm:text-lg max-w-2xl mx-auto">
             Browse verified top-tier designers for your dream home or office space.
@@ -633,26 +647,26 @@ const Designers = ({
       )}
 
       {/* FILTER CONTROL CARD */}
-      <div className="max-w-7xl mx-auto bg-white border border-gray-200 rounded-3xl p-5 md:p-6 mb-8 shadow-xl sticky top-4 md:top-20 z-30 backdrop-blur-xl bg-white/95">
+      <div className="max-w-7xl mx-auto bg-white border border-gray-200 rounded-2xl xl:rounded-3xl p-2.5 sm:p-3 xl:p-5 mb-4 xl:mb-8 shadow-sm relative xl:sticky xl:top-20 z-30 bg-white/95">
         {/* ROW 1: SEARCH, CATEGORY PILLS, CITY, & ADVANCED TOGGLE */}
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] xl:flex items-center gap-2 xl:gap-3">
           {/* Search Input */}
-          <div className="flex-1 relative min-w-[240px]">
+          <div className="flex-1 relative min-w-0">
             <Search
               className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
               size={18}
             />
             <input
               type="text"
-              placeholder="Search by name or style (e.g. Modern, Luxury)..."
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 pl-11 pr-4 text-sm text-gray-900 focus:outline-none focus:border-brand-accent focus:bg-white transition-all min-h-[46px]"
+              aria-label="Search by name or style" placeholder="Search by name or style"
+              className="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 pl-11 pr-8 text-sm text-gray-900 focus:outline-none focus:border-brand-accent focus:bg-white transition-all min-h-[46px]"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
             {searchTerm && (
               <button
                 type="button"
-                onClick={() => setSearchTerm("")}
+                aria-label="Clear search" onClick={() => setSearchTerm("")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-full"
               >
                 <X size={14} />
@@ -660,64 +674,21 @@ const Designers = ({
             )}
           </div>
 
-          {/* Category Tabs/Pills */}
-          <div className="flex items-center gap-1.5 p-1 bg-gray-100/80 rounded-xl border border-gray-200 shrink-0 overflow-x-auto">
-            {categoryPills.map((pill) => {
-              const active = selectedType.toLowerCase() === pill.value.toLowerCase();
-              return (
-                <button
-                  key={pill.value}
-                  type="button"
-                  onClick={() => setSelectedType(pill.value)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    active
-                      ? "bg-brand-accent text-white shadow-sm"
-                      : "text-gray-600 hover:text-gray-900 hover:bg-white/60"
-                  }`}
-                >
-                  {pill.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* City Dropdown */}
-          <CityDropdown
-            selectedCity={selectedCity}
-            setSelectedCity={setSelectedCity}
-            cities={cities}
-          />
-
-          {/* Sort By Dropdown */}
-          <div className="w-full md:w-56 relative">
-            <select
-              value={sortBy}
-              onChange={(e) => handleSortChange(e.target.value)}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 px-4 text-sm font-semibold text-gray-900 focus:outline-none focus:border-brand-accent cursor-pointer min-h-[46px]"
-              aria-label="Sort Designers"
-            >
-              <option value="featured">Sort by: Featured First</option>
-              <option value="distance">Sort by: Distance (Near to Far)</option>
-              <option value="rating">Sort by: Highest Rating</option>
-              <option value="experience">Sort by: Most Experience</option>
-            </select>
-          </div>
-
           {/* Advanced Filter Toggle Button */}
           <button
             type="button"
-            onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-            className={`px-4 py-3 rounded-xl border text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[46px] shrink-0 ${
+            ref={filterTrigger} aria-expanded={showAdvancedFilters} aria-controls={showAdvancedFilters ? "designer-filter-options advanced-designer-filters" : "designer-filter-options"} onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+            className={`xl:order-last px-3 xl:px-4 py-3 rounded-xl border text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[46px] shrink-0 ${
               showAdvancedFilters || activeAdvancedFilterCount > 0
-                ? "bg-brand-accent/10 border-brand-accent text-brand-accent"
+                ? "bg-brand-accent/10 border-brand-accent text-orange-700"
                 : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100 hover:border-gray-300"
             }`}
           >
             <SlidersHorizontal size={16} />
             <span>Filters</span>
-            {activeAdvancedFilterCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-brand-accent text-white text-[11px] font-bold flex items-center justify-center">
-                {activeAdvancedFilterCount}
+            {mobileFilterCount > 0 && (
+              <span className="w-5 h-5 rounded-full bg-brand-accent text-gray-900 text-[11px] font-bold flex items-center justify-center">
+                {mobileFilterCount}
               </span>
             )}
             <ChevronDown
@@ -725,26 +696,71 @@ const Designers = ({
               className={`transition-transform duration-200 ${showAdvancedFilters ? "rotate-180" : ""}`}
             />
           </button>
+          <div id="designer-filter-options" className={`col-span-full min-w-0 gap-2 xl:contents ${showAdvancedFilters ? "grid grid-cols-1 sm:grid-cols-2" : "hidden"}`}>
+            {/* Category Tabs/Pills */}
+            <div className="col-span-full flex items-center gap-1 p-1 bg-gray-100/80 rounded-xl border border-gray-200 shrink-0 overflow-x-auto">
+              {categoryPills.map((pill) => {
+                const active = selectedType.toLowerCase() === pill.value.toLowerCase();
+                return (
+                  <button
+                    key={pill.value}
+                    aria-pressed={active}
+                    type="button"
+                    onClick={() => setSelectedType(pill.value)}
+                    className={`flex-1 xl:flex-none px-2 sm:px-3.5 py-2 min-h-10 sm:min-h-0 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                      active
+                        ? "bg-brand-accent text-gray-900 shadow-sm"
+                        : "text-gray-600 hover:text-gray-900 hover:bg-white/60"
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* City Dropdown */}
+            <CityDropdown
+              selectedCity={selectedCity}
+              setSelectedCity={setSelectedCity}
+              cities={cities}
+            />
+
+            {/* Sort By Dropdown */}
+            <div className="w-full xl:w-56 relative">
+              <select
+                value={sortBy}
+                onChange={(e) => handleSortChange(e.target.value)}
+                className="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 px-4 text-sm font-semibold text-gray-900 focus:outline-none focus:border-brand-accent cursor-pointer min-h-[46px]"
+                aria-label="Sort Designers"
+              >
+                <option value="featured">Sort by: Featured First</option>
+                <option value="distance">Sort by: Distance (Near to Far)</option>
+                <option value="rating">Sort by: Highest Rating</option>
+                <option value="experience">Sort by: Most Experience</option>
+              </select>
+            </div>
+          </div>
         </div>
 
         {/* ROW 2: ADVANCED FILTERS DRAWER */}
         <AnimatePresence>
           {showAdvancedFilters && (
-            <motion.div
+            <motion.div id="advanced-designer-filters"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="overflow-hidden border-t border-gray-100 mt-5 pt-5"
+              className="overflow-hidden border-t border-gray-100 mt-3 pt-3"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
                 {/* Distance Radius */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
+                  <label htmlFor="filter-radiusKm" className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
                     <Navigation size={13} className="text-brand-accent" />
                     Distance Radius
                   </label>
-                  <select
+                  <select id="filter-radiusKm"
                     value={radiusKm}
                     onChange={(e) => handleRadiusChange(Number(e.target.value))}
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-brand-accent cursor-pointer"
@@ -759,11 +775,11 @@ const Designers = ({
 
                 {/* Minimum Rating */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
+                  <label htmlFor="filter-minRating" className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
                     <Star size={13} className="text-yellow-500" />
                     Minimum Rating
                   </label>
-                  <select
+                  <select id="filter-minRating"
                     value={minRating}
                     onChange={(e) => setMinRating(Number(e.target.value))}
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-brand-accent cursor-pointer"
@@ -778,11 +794,11 @@ const Designers = ({
 
                 {/* Experience */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
+                  <label htmlFor="filter-minExperience" className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
                     <Clock size={13} className="text-brand-accent" />
                     Experience
                   </label>
-                  <select
+                  <select id="filter-minExperience"
                     value={minExperience}
                     onChange={(e) => setMinExperience(Number(e.target.value))}
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-brand-accent cursor-pointer"
@@ -797,11 +813,11 @@ const Designers = ({
 
                 {/* Projects Completed */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
+                  <label htmlFor="filter-minProjects" className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
                     <Award size={13} className="text-brand-accent" />
                     Completed Projects
                   </label>
-                  <select
+                  <select id="filter-minProjects"
                     value={minProjects}
                     onChange={(e) => setMinProjects(Number(e.target.value))}
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-brand-accent cursor-pointer"
@@ -815,6 +831,10 @@ const Designers = ({
                 </div>
               </div>
 
+              <button type="button" className="mt-3 w-full rounded-xl bg-gray-900 py-3 text-sm font-bold text-white xl:hidden" onClick={() => {
+                setShowAdvancedFilters(false);
+                filterTrigger.current?.focus();
+              }}>Show results</button>
               {/* Reset All Advanced Filters Bar */}
               {activeAdvancedFilterCount > 0 && (
                 <div className="flex justify-end mt-4 pt-3 border-t border-gray-100">
@@ -849,7 +869,7 @@ const Designers = ({
       {/* GRID SECTION */}
       <div className="max-w-7xl mx-auto">
         {loading || geoLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <div role="status" aria-label="Loading designers" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <SkeletonCard key={n} />
             ))}
@@ -870,7 +890,7 @@ const Designers = ({
                 </p>
                 <button
                   onClick={() => setSelectedCity("All")}
-                  className="px-6 py-2.5 bg-brand-accent text-white rounded-xl font-bold hover:bg-orange-600 transition-colors shadow-md cursor-pointer"
+                  className="px-6 py-2.5 bg-brand-accent text-gray-900 rounded-xl font-bold hover:bg-orange-600 transition-colors shadow-md cursor-pointer"
                 >
                   View in All Cities
                 </button>
@@ -887,7 +907,7 @@ const Designers = ({
                 </p>
                 <button
                   onClick={clearFilters}
-                  className="px-6 py-2.5 bg-brand-accent text-white rounded-xl font-bold hover:bg-orange-600 transition-colors shadow-md cursor-pointer"
+                  className="px-6 py-2.5 bg-brand-accent text-gray-900 rounded-xl font-bold hover:bg-orange-600 transition-colors shadow-md cursor-pointer"
                 >
                   Clear All Filters
                 </button>
@@ -896,37 +916,41 @@ const Designers = ({
           </div>
         ) : (
           /* DESIGNER CARDS */
-          <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <motion.div layout layoutDependency={filteredDesigners} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             <AnimatePresence>
               {filteredDesigners?.map((designer) => (
                 <motion.div
                   layout
+                  layoutDependency={filteredDesigners}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.3 }}
                   key={designer?.id}
+                  className="relative"
                 >
+                  {/* Compare Checkbox Overlay in Compare Mode */}
+                  {isCompareMode && (
+                    <button type="button"
+                      aria-label={`Compare ${designer.name}`}
+                      aria-pressed={selectedCompareIds.includes(String(designer.id))}
+                      onClick={(e) => toggleCompareDesigner(designer.id, e)}
+                      className={`absolute left-1.5 top-1.5 sm:left-3 sm:top-3 z-10 grid h-11 w-11 place-items-center rounded-xl cursor-pointer ${
+                        selectedCompareIds.includes(String(designer.id))
+                          ? "text-gray-900" : "text-transparent"
+                      }`}
+                    >
+                      <span className={`grid size-6 place-items-center rounded-md border shadow-sm ${selectedCompareIds.includes(String(designer.id)) ? "bg-brand-accent border-orange-700" : "bg-white border-gray-400"}`}>
+                        <Check size={15} strokeWidth={3} />
+                      </span>
+                    </button>
+                  )}
                   <Link
                     to={`/designers/${designer?.id}`}
-                    className="group relative bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 hover:border-brand-accent/50 transition-all hover:shadow-2xl hover:-translate-y-1 flex flex-col h-full"
+                    className={`group relative bg-white border rounded-3xl p-6 sm:p-8 hover:border-brand-accent/50 transition-[border-color,box-shadow] hover:shadow-xl flex flex-col h-full ${selectedCompareIds.includes(String(designer.id)) ? "border-brand-accent ring-1 ring-brand-accent" : "border-gray-100"}`}
                   >
                     {/* Header: Logo & Name */}
                     <div className="flex items-start gap-4 mb-4">
-                      {/* Compare Checkbox Overlay in Compare Mode */}
-                      {isCompareMode && (
-                        <div
-                          onClick={(e) => toggleCompareDesigner(designer.id, e)}
-                          className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer transition-all ${
-                            selectedCompareIds.includes(String(designer.id))
-                              ? "bg-brand-accent border-brand-accent text-white"
-                              : "bg-white border-gray-300 hover:border-brand-accent text-transparent"
-                          }`}
-                        >
-                          <Check size={14} className="stroke-[3]" />
-                        </div>
-                      )}
-
                       <div className="w-14 h-14 bg-gray-50 rounded-xl flex items-center justify-center text-xl font-bold text-brand-accent border border-gray-100 overflow-hidden shrink-0">
                         {designer?.logo_url ? (
                           <img
@@ -969,7 +993,7 @@ const Designers = ({
                         <p className="text-xs text-gray-500 uppercase font-bold mb-1">
                           Rating
                         </p>
-                        <div className="flex items-center gap-1 text-yellow-500 font-bold">
+                        <div className="flex items-center gap-1 text-amber-700 font-bold">
                           <Star size={16} fill="currentColor" />{" "}
                           {(designer?.rating_avg || 0) > 0
                             ? designer.rating_avg.toFixed(1)
@@ -996,10 +1020,10 @@ const Designers = ({
                           <span
                             className={`text-[10px] uppercase font-bold px-2 py-1 rounded border flex items-center gap-1 ${
                               designer.designer_type === "commercial"
-                                ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
+                                ? "bg-blue-500/10 text-blue-700 border-blue-500/20"
                                 : designer.designer_type === "both"
-                                ? "bg-purple-500/10 text-purple-400 border-purple-500/20"
-                                : "bg-green-500/10 text-green-400 border-green-500/20"
+                                ? "bg-purple-500/10 text-purple-700 border-purple-500/20"
+                                : "bg-green-500/10 text-green-700 border-green-500/20"
                             }`}
                           >
                             {designer.designer_type === "commercial" ? (
@@ -1032,7 +1056,7 @@ const Designers = ({
                     </div>
 
                     {/* Action */}
-                    <div className="w-full py-3 bg-white border border-brand-accent text-brand-accent rounded-xl text-center font-bold group-hover:bg-brand-accent group-hover:text-white transition-all flex items-center justify-center gap-2">
+                    <div className="w-full py-3 bg-white border border-brand-accent text-orange-700 rounded-xl text-center font-bold group-hover:bg-brand-accent group-hover:text-gray-900 transition-all flex items-center justify-center gap-2">
                       View Profile <ArrowRight size={18} />
                     </div>
                   </Link>
@@ -1049,7 +1073,7 @@ const Designers = ({
               type="button"
               onClick={() => fetchDesigners(page + 1, true)}
               disabled={loadingMore}
-              className="px-8 py-3.5 bg-white border-2 border-brand-accent text-brand-accent hover:bg-brand-accent hover:text-white rounded-2xl font-bold transition-all shadow-md active:scale-95 disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer min-h-[48px]"
+              className="px-8 py-3.5 bg-white border-2 border-brand-accent text-brand-accent hover:bg-brand-accent hover:text-gray-900 rounded-2xl font-bold transition-all shadow-md active:scale-95 disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer min-h-[48px]"
             >
               {loadingMore ? (
                 <>
@@ -1064,72 +1088,26 @@ const Designers = ({
         )}
       </div>
 
-      {/* TRUE FLOATING ACTION BUTTON (FAB) FOR COMPARE */}
-      <div className="fixed bottom-6 right-6 z-50">
-        {selectedCompareIds.length >= 2 ? (
-          <div className="flex items-center gap-2 animate-in fade-in zoom-in-95 duration-200">
-            <button
-              type="button"
+      <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-40">
+        {isCompareMode ? (
+          <div className="flex items-center gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-xl">
+            <button type="button" disabled={selectedCompareIds.length < 2}
+              aria-label={selectedCompareIds.length < 2 ? undefined : "Compare Now"}
               onClick={() => navigate(`/compare?ids=${selectedCompareIds.join(",")}`)}
-              className="flex items-center gap-2.5 bg-brand-accent hover:bg-orange-600 text-white px-6 py-3.5 rounded-full shadow-2xl transition-all font-bold cursor-pointer active:scale-95 border border-white/20"
-              aria-label="Compare Now"
-            >
-              <Sparkles size={18} />
-              <span>Compare Now ({selectedCompareIds.length}/3)</span>
-              <ArrowRight size={16} />
+              className="flex h-11 w-44 items-center justify-center gap-2 rounded-full bg-gray-900 text-sm font-bold text-white disabled:bg-gray-100 disabled:text-gray-700">
+              <span aria-live="polite">{selectedCompareIds.length < 2
+                ? (selectedCompareIds.length ? "Select 1 more" : "Select 2 designers")
+                : `Compare ${selectedCompareIds.length} of 3`}</span>
+              {selectedCompareIds.length >= 2 && <ArrowRight size={16} />}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCompareIds([]);
-                setIsCompareMode(false);
-              }}
-              className="p-3.5 bg-gray-900/90 hover:bg-gray-900 text-gray-300 hover:text-white rounded-full shadow-xl transition-all cursor-pointer backdrop-blur-md border border-white/10"
-              title="Clear selection"
-              aria-label="Clear selection"
-            >
-              <X size={16} />
-            </button>
-          </div>
-        ) : selectedCompareIds.length === 1 ? (
-          <div className="flex items-center gap-2 animate-in fade-in zoom-in-95 duration-200">
-            <button
-              type="button"
-              onClick={() => {
-                if (!isCompareMode) setIsCompareMode(true);
-              }}
-              className="flex items-center gap-2.5 bg-gray-900 hover:bg-black text-white px-5 py-3 rounded-full shadow-2xl transition-all font-semibold cursor-pointer active:scale-95 border border-white/15"
-              aria-label="Compare (1/3) - Select 1 more"
-            >
-              <Sparkles size={18} className="text-brand-accent" />
-              <span>Compare (1/3) • Select 1 more</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCompareIds([]);
-                setIsCompareMode(false);
-              }}
-              className="p-3 bg-gray-900/90 hover:bg-gray-900 text-gray-300 hover:text-white rounded-full shadow-xl transition-all cursor-pointer backdrop-blur-md border border-white/10"
-              title="Clear selection"
-              aria-label="Clear selection"
-            >
-              <X size={16} />
-            </button>
+            <button type="button" ref={compareToggle} aria-label="Clear selection and exit compare mode"
+              onClick={() => { setSelectedCompareIds([]); setIsCompareMode(false); }}
+              className="grid size-11 place-items-center rounded-full text-gray-700 hover:bg-gray-100"><X size={18} /></button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setIsCompareMode(!isCompareMode)}
-            className={`flex items-center gap-2.5 px-6 py-3 rounded-full shadow-2xl transition-all font-semibold cursor-pointer active:scale-95 border ${
-              isCompareMode
-                ? "bg-brand-accent hover:bg-orange-600 text-white border-white/20"
-                : "bg-gray-900/95 hover:bg-black text-white border-white/15 backdrop-blur-md"
-            }`}
-            aria-label={isCompareMode ? "Compare (0/3)" : "Compare Designers"}
-          >
-            <Sparkles size={18} className={isCompareMode ? "text-white" : "text-brand-accent"} />
-            <span>{isCompareMode ? "Compare (0/3)" : "Compare Designers"}</span>
+          <button type="button" ref={compareToggle} onClick={() => setIsCompareMode(true)} aria-label="Compare Designers"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gray-900 px-5 py-3 text-sm font-bold text-white shadow-xl hover:bg-black">
+            <Sparkles size={17} className="text-brand-accent" /> Compare Designers
           </button>
         )}
       </div>

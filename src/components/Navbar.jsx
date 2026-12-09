@@ -40,7 +40,12 @@ const Navbar = () => {
   const isDesigner = role === "designer" || Boolean(profile?.designer);
 
   return (
-    <nav className="bg-white/95 backdrop-blur-lg border-b border-gray-200 relative md:sticky md:top-0 w-full z-50 shadow-sm transition-all">
+    <nav onKeyDown={(event) => {
+      if (event.key === "Escape" && isOpen) {
+        setIsOpen(false);
+        event.currentTarget.querySelector("[aria-expanded]")?.focus();
+      }
+    }} aria-label="Primary navigation" className="bg-white/95 backdrop-blur-lg border-b border-gray-200 relative md:sticky md:top-0 w-full z-50 shadow-sm transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           <Link to="/" className="flex items-center gap-3 group">
@@ -54,11 +59,11 @@ const Navbar = () => {
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden xl:flex items-center space-x-8">
             {profile?.role !== "admin" && role !== "admin" && (
               <a
                 href={isDesigner ? `${DESIGNER_APP_URL}/dashboard` : DESIGNER_APP_URL}
-                className="bg-orange-50 text-brand-accent px-4 py-1.5 rounded-full font-bold text-sm border border-orange-200 hover:bg-orange-100 transition-colors shadow-sm whitespace-nowrap"
+                className="bg-orange-50 text-orange-700 px-4 py-1.5 rounded-full font-bold text-sm border border-orange-200 hover:bg-orange-100 transition-colors shadow-sm whitespace-nowrap"
               >
                 {isDesigner ? "Go to Dashboard" : "Are you a designer? Join"}
               </a>
@@ -131,7 +136,7 @@ const Navbar = () => {
                 </Link>
                 <Link
                   to="/register"
-                  className="bg-brand-accent text-white px-5 py-2.5 rounded-xl font-bold hover:bg-orange-600 shadow-lg shadow-orange-500/20 transition-all active:scale-95"
+                  className="bg-brand-accent text-gray-900 px-5 py-2.5 rounded-xl font-bold hover:bg-orange-600 shadow-lg shadow-orange-500/20 transition-all active:scale-95"
                 >
                   Sign Up
                 </Link>
@@ -139,10 +144,13 @@ const Navbar = () => {
             )}
           </div>
 
-          <div className="md:hidden">
+          <div className="xl:hidden">
             <button
+              aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? "site-menu" : undefined}
               onClick={() => setIsOpen(!isOpen)}
-              className="text-gray-900 p-2 focus:outline-none"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center text-gray-900 p-2"
             >
               {isOpen ? <X size={28} /> : <Menu size={28} />}
             </button>
@@ -151,7 +159,7 @@ const Navbar = () => {
       </div>
 
       {isOpen && (
-        <div className="md:hidden w-full bg-white border-t border-gray-200 p-4 space-y-3 animate-fade-in shadow-xl left-0 right-0">
+        <div id="site-menu" className="xl:hidden max-h-[calc(100dvh-4rem)] md:max-h-[calc(100dvh-5rem)] overflow-y-auto w-full bg-white border-t border-gray-200 p-4 space-y-3 animate-fade-in shadow-xl left-0 right-0">
           <Link
             to="/"
             onClick={() => setIsOpen(false)}
@@ -177,7 +185,7 @@ const Navbar = () => {
             <a
               href={isDesigner ? `${DESIGNER_APP_URL}/dashboard` : DESIGNER_APP_URL}
               onClick={() => setIsOpen(false)}
-              className="block px-4 py-3 bg-orange-50 text-brand-accent font-bold rounded-xl border border-orange-200 text-center text-sm min-h-[44px] flex items-center justify-center"
+              className="block px-4 py-3 bg-orange-50 text-orange-700 font-bold rounded-xl border border-orange-200 text-center text-sm min-h-[44px] flex items-center justify-center"
             >
               {isDesigner ? "Go to Dashboard" : "Are you a designer? Join"}
             </a>
@@ -221,7 +229,7 @@ const Navbar = () => {
                 <Link onClick={() => setIsOpen(false)} to="/login" className="w-full text-center text-gray-900 font-bold border border-gray-200 px-4 py-3 rounded-xl hover:bg-gray-50 transition-colors min-h-[44px] flex items-center justify-center">
                   Login
                 </Link>
-                <Link onClick={() => setIsOpen(false)} to="/register" className="w-full text-center bg-brand-accent text-white px-4 py-3 rounded-xl font-bold hover:bg-orange-600 shadow-md transition-colors min-h-[44px] flex items-center justify-center">
+                <Link onClick={() => setIsOpen(false)} to="/register" className="w-full text-center bg-brand-accent text-gray-900 px-4 py-3 rounded-xl font-bold hover:bg-orange-600 shadow-md transition-colors min-h-[44px] flex items-center justify-center">
                   Sign Up
                 </Link>
               </div>

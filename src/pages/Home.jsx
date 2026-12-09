@@ -145,9 +145,9 @@ const Home = () => {
           </div>
           <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-gray-900 tracking-tight animate-fade-in leading-tight drop-shadow-sm">
             Dream.{" "}
-            <span className="text-brand-accent relative inline-block">
+            <span className="text-brand-accent-hover relative inline-block">
               Discover.
-              <div className="absolute -bottom-2 left-0 w-full h-3 md:h-4 bg-brand-accent/20 -z-10 -rotate-2 skew-x-12"></div>
+              <span aria-hidden="true" className="hero-underline absolute -bottom-2 left-0 w-full h-3 md:h-4 bg-brand-accent/20 -z-10 -rotate-2 skew-x-12" />
             </span>{" "}
             Design.
           </h1>
@@ -160,7 +160,7 @@ const Home = () => {
           <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center items-center animate-fade-in delay-300 w-full max-w-md sm:max-w-none mx-auto">
             <Link
               to="/designers"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-gray-900 text-white px-8 py-4 rounded-xl text-lg font-bold hover:bg-brand-accent hover:text-white transition-all shadow-xl hover:shadow-orange-500/20 active:scale-95 min-h-[48px]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-gray-900 text-white px-8 py-4 rounded-xl text-lg font-bold hover:bg-brand-accent hover:text-gray-900 transition-all shadow-xl hover:shadow-orange-500/20 active:scale-95 min-h-[48px]"
             >
               Start Exploring <ArrowRight size={20} />
             </Link>
@@ -235,11 +235,11 @@ const Home = () => {
             <p className="mt-4 text-gray-600 text-lg">Choose an expertise below to find your perfect designer</p>
           </div>
         </RevealOnScroll>
-        <div className="grid md:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
           <RevealOnScroll delay={100}>
             <Link
               to="/designers?category=interior"
-              className="group relative w-full aspect-[16/9] md:aspect-[16/9] lg:h-[20rem] rounded-3xl overflow-hidden border border-gray-200 hover:border-brand-accent/30 transition-all cursor-pointer shadow-xl block"
+              className="group relative w-full aspect-[16/9] md:aspect-[16/9] min-h-48 sm:min-h-0 lg:h-[20rem] rounded-3xl overflow-hidden border border-gray-200 hover:border-brand-accent/30 transition-all cursor-pointer shadow-xl block"
             >
               <img
                 loading="lazy"
@@ -247,11 +247,11 @@ const Home = () => {
                 alt="Interior"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/40 to-transparent flex flex-col justify-end p-10">
+              <div className="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/40 to-transparent flex flex-col justify-end p-4 sm:p-10">
                 <h3 className="text-3xl md:text-4xl font-bold text-white mb-3 group-hover:text-brand-accent transition-colors">
                   Interior Designer
                 </h3>
-                <p className="text-gray-200 text-base md:text-lg transform translate-y-4 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                <p className="text-gray-200 text-base md:text-lg transform sm:translate-y-4 sm:opacity-0 pointer-coarse:translate-y-0 pointer-coarse:opacity-100 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
                   Home interior, renovations, bedrooms, and living spaces.
                 </p>
               </div>
@@ -260,7 +260,7 @@ const Home = () => {
           <RevealOnScroll delay={200}>
             <Link
               to="/designers?category=commercial"
-              className="group relative w-full aspect-[16/9] md:aspect-[16/9] lg:h-[20rem] rounded-3xl overflow-hidden border border-gray-200 hover:border-brand-accent/30 transition-all cursor-pointer shadow-xl block"
+              className="group relative w-full aspect-[16/9] md:aspect-[16/9] min-h-48 sm:min-h-0 lg:h-[20rem] rounded-3xl overflow-hidden border border-gray-200 hover:border-brand-accent/30 transition-all cursor-pointer shadow-xl block"
             >
               <img
                 loading="lazy"
@@ -268,11 +268,11 @@ const Home = () => {
                 alt="Commercial"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/40 to-transparent flex flex-col justify-end p-10">
+              <div className="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/40 to-transparent flex flex-col justify-end p-4 sm:p-10">
                 <h3 className="text-3xl md:text-4xl font-bold text-white mb-3 group-hover:text-brand-accent transition-colors">
                   Commercial Designer
                 </h3>
-                <p className="text-gray-200 text-base md:text-lg transform translate-y-4 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                <p className="text-gray-200 text-base md:text-lg transform sm:translate-y-4 sm:opacity-0 pointer-coarse:translate-y-0 pointer-coarse:opacity-100 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
                   Offices, retail stores, cafes, and corporate spaces.
                 </p>
               </div>
@@ -290,9 +290,9 @@ const Home = () => {
 
         <div className="container mx-auto px-4 relative z-10 max-w-7xl">
           <RevealOnScroll>
-            <div className="flex justify-between items-end mb-12">
+            <div className="flex flex-wrap justify-between items-end gap-3 mb-12">
               <div>
-                <span className="text-brand-accent font-bold tracking-wider uppercase text-sm flex items-center gap-2">
+                <span className="text-orange-700 font-bold tracking-wider uppercase text-sm flex items-center gap-2">
                   <Zap size={16} className="fill-brand-accent" /> Top Rated
                 </span>
                 <h2 className="text-4xl font-bold text-gray-900 mt-2">
@@ -301,7 +301,7 @@ const Home = () => {
               </div>
               <Link
                 to="/designers"
-                className="hidden md:flex items-center gap-2 text-gray-600 hover:text-brand-accent transition-colors font-bold"
+                className="inline-flex min-h-11 items-center gap-2 text-gray-600 hover:text-brand-accent transition-colors font-bold"
               >
                 View all <ArrowRight size={16} />
               </Link>
@@ -342,7 +342,7 @@ const Home = () => {
                         <MapPin size={12} className="text-gray-500 shrink-0" />
                         <span>{designer?.city || "Unknown City"}</span>
                       </span>
-                      <span className="flex items-center gap-1.5 bg-brand-accent/5 text-brand-accent px-3 py-1 rounded-lg text-xs font-bold border border-brand-accent/10">
+                      <span className="flex items-center gap-1.5 bg-brand-accent/5 text-orange-700 px-3 py-1 rounded-lg text-xs font-bold border border-brand-accent/10">
                         {designer?.designer_type === "commercial" ? <Briefcase size={12} /> : <HomeIcon size={12} />}
                         <span className="capitalize">{designer?.designer_type || "Designer"}</span>
                       </span>
@@ -350,7 +350,7 @@ const Home = () => {
 
                     <Link
                       to={`/designers/${designer?.id}`}
-                      className="mt-auto w-full py-4 rounded-xl border-2 border-brand-accent text-brand-accent font-bold hover:bg-brand-accent hover:text-white transition-all transform active:scale-95 flex items-center justify-center gap-2"
+                      className="mt-auto w-full py-4 rounded-xl border-2 border-brand-accent text-brand-accent font-bold hover:bg-brand-accent hover:text-gray-900 transition-all transform active:scale-95 flex items-center justify-center gap-2"
                     >
                       View Profile <ArrowRight size={18} />
                     </Link>
@@ -361,7 +361,7 @@ const Home = () => {
           ) : (
             <div className="text-center py-20 bg-white rounded-3xl border border-gray-200 shadow-sm">
               <p className="text-gray-500 text-lg">No featured designers found yet.</p>
-              <Link to="/designers" className="text-brand-accent mt-3 inline-block font-bold hover:underline">
+              <Link to="/designers" className="text-orange-700 mt-3 inline-block font-bold hover:underline">
                 Browse all designers
               </Link>
             </div>
@@ -374,7 +374,7 @@ const Home = () => {
         <div className="container mx-auto px-4 max-w-7xl">
           <RevealOnScroll>
             <div className="text-center mb-12">
-              <span className="text-brand-accent font-bold tracking-wider uppercase text-sm mb-4 block">The Craftsmanship</span>
+              <span className="text-orange-700 font-bold tracking-wider uppercase text-sm mb-4 block">The Craftsmanship</span>
               <h2 className="text-4xl md:text-5xl font-bold text-gray-900 tracking-tight">The Anatomy of Great Design</h2>
               <p className="mt-4 text-gray-600 text-lg max-w-2xl mx-auto">
                 Discover what professional designers actually do behind the scenes to elevate your space.
@@ -462,14 +462,14 @@ const Home = () => {
       {/* 7. TRANSFORMING SPACES */}
       <section className="py-16 md:py-20 bg-white border-b border-gray-100">
         <div className="container mx-auto px-4 max-w-7xl">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <RevealOnScroll>
               <div className="rounded-[2.5rem] overflow-hidden shadow-2xl relative h-[420px] lg:h-[480px] group">
                 <img loading="lazy" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80" alt="Transformed Space" className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                 <div className="absolute bottom-8 left-8 right-8">
                   <div className="bg-white/90 backdrop-blur p-6 rounded-2xl shadow-lg border border-white/20">
-                    <p className="text-brand-accent font-bold text-sm uppercase tracking-wider mb-1">Project Impact</p>
+                    <p className="text-orange-700 font-bold text-sm uppercase tracking-wider mb-1">Project Impact</p>
                     <p className="text-gray-900 font-bold text-xl">"A complete reimagining of flow and natural light."</p>
                   </div>
                 </div>
@@ -480,7 +480,7 @@ const Home = () => {
               <RevealOnScroll delay={100}>
                 <h2 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
                   It's not just about furniture. <br />
-                  <span className="text-brand-accent">It's about transformation.</span>
+                  <span className="text-brand-accent-hover">It's about transformation.</span>
                 </h2>
               </RevealOnScroll>
               <RevealOnScroll delay={200}>
@@ -521,7 +521,7 @@ const Home = () => {
             <div className="lg:col-span-5 space-y-8">
               <RevealOnScroll delay={100}>
                 <div className="bg-white p-8 rounded-3xl border border-gray-100 hover:shadow-xl transition-shadow">
-                  <div className="bg-green-50 w-full h-14 rounded-2xl text-green-600 flex items-center justify-center mb-6">
+                  <div className="bg-green-50 w-full min-h-14 rounded-2xl text-green-600 flex items-center justify-center mb-6">
                     <Sparkles size={28} />
                   <h3 className="text-2xl font-bold text-gray-900 mx-1">Property Value Addition</h3>
                   </div>
@@ -532,7 +532,7 @@ const Home = () => {
               </RevealOnScroll>
               <RevealOnScroll delay={200}>
                 <div className="bg-white p-8 rounded-3xl border border-gray-100 hover:shadow-xl transition-shadow">
-                  <div className="bg-blue-50 w-full h-14 rounded-2xl text-blue-600 flex items-center justify-center mb-6">
+                  <div className="bg-blue-50 w-full min-h-14 rounded-2xl text-blue-600 flex items-center justify-center mb-6">
                     <Users size={28} />
                   <h3 className="text-2xl font-bold text-gray-900 mx-1">Wellbeing & Productivity</h3>
                   </div>
@@ -578,7 +578,7 @@ const Home = () => {
                  <p className="text-xl text-gray-600 leading-relaxed mb-10">
                    True luxury lies in undivided attention. We connect you directly with elite, independent design studios to ensure a deeply personal collaboration. You aren't just hiring a firm—you are forming a partnership with a visionary dedicated to the singular art of your space.
                  </p>
-                 <Link to="/designers" className="inline-flex items-center gap-2 text-brand-accent font-bold text-lg hover:underline">
+                 <Link to="/designers" className="inline-flex items-center gap-2 text-orange-700 font-bold text-lg hover:underline">
                    Connect with visionaries <ArrowRight size={20} />
                  </Link>
                </RevealOnScroll>
@@ -590,12 +590,12 @@ const Home = () => {
       {/* 10. WHY CHOOSE US */}
       <section className="py-16 md:py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-6xl">
-          <div className="grid md:grid-cols-2 gap-16 lg:gap-20 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-20 items-center">
             <div className="space-y-10">
               <RevealOnScroll>
                 <h2 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
                   Why thousands trust <br />{" "}
-                  <span className="text-brand-accent">Vishwakarmans</span>
+                  <span className="text-brand-accent-hover">Vishwakarmans</span>
                 </h2>
               </RevealOnScroll>
               <div className="space-y-8">
@@ -635,9 +635,8 @@ const Home = () => {
               </div>
             </div>
             <RevealOnScroll delay={300}>
-              <div className="relative group">
-                <div className="absolute inset-0 bg-gradient-to-tr from-brand-accent/20 to-transparent rounded-3xl blur-3xl"></div>
-                <div className="relative rounded-[2.5rem] border border-gray-200 shadow-2xl z-10 w-full h-[28rem] lg:h-[30rem] overflow-hidden">
+              <div className="group relative isolate overflow-hidden rounded-[2.5rem] border border-gray-200 bg-white shadow-2xl">
+                <div className="overflow-hidden aspect-[4/3] md:aspect-auto md:h-[28rem] lg:h-[30rem]">
                   <img
                     loading="lazy"
                     src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80"
@@ -645,8 +644,8 @@ const Home = () => {
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
-                <div className="absolute -bottom-8 -left-8 z-20 bg-white border border-gray-100 p-8 rounded-3xl shadow-2xl max-w-xs animate-fade-in">
-                  <p className="text-5xl font-bold text-brand-accent mb-2">
+                <div className="relative bg-white p-5 sm:p-6 md:absolute md:bottom-4 md:left-4 md:right-4 md:max-w-72 md:rounded-2xl md:shadow-lg">
+                  <p className="text-5xl font-bold text-brand-accent-hover mb-2">
                     500+
                   </p>
                   <p className="text-gray-900 font-bold text-lg">Successful Projects</p>

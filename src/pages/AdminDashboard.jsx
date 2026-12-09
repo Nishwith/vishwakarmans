@@ -1,3 +1,5 @@
+import YouTubePreview from "../components/YouTubePreview";
+import ModalSurface from "../components/ModalSurface";
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
@@ -88,7 +90,7 @@ const FeatureRequestModal = ({ designer, onClose, onApprove, onReject }) => {
   if (!designer) return null;
 
   return (
-    <div
+    <ModalSurface aria-label="Featured designer evaluation"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto"
       onClick={onClose}
     >
@@ -233,7 +235,7 @@ const FeatureRequestModal = ({ designer, onClose, onApprove, onReject }) => {
           </div>
         </div>
       </div>
-    </div>
+    </ModalSurface>
   );
 };
 
@@ -251,7 +253,7 @@ const ReviewModal = ({ designer, onClose, onApprove, onReject }) => {
   }, [onClose]);
 
   return (
-    <div
+    <ModalSurface aria-label="Designer details"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto"
       onClick={onClose}
     >
@@ -442,7 +444,7 @@ const ReviewModal = ({ designer, onClose, onApprove, onReject }) => {
           </button>
         </div>
       </div>
-    </div>
+    </ModalSurface>
   );
 };
 
@@ -667,7 +669,7 @@ const OverviewTab = ({
   return (
     <div className="space-y-8 animate-in fade-in">
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {[
           {
             label: "Total Clients",
@@ -700,7 +702,7 @@ const OverviewTab = ({
         ].map((stat, i) => (
           <div
             key={i}
-            className="bg-white p-5 rounded-2xl border border-gray-200 shadow-lg flex justify-between items-start"
+            className="bg-white p-3 sm:p-5 rounded-2xl border border-gray-200 shadow-lg flex justify-between items-start gap-2"
           >
             <div>
               <p className="text-gray-500 text-[10px] font-bold uppercase tracking-wider">
@@ -1344,7 +1346,7 @@ const AdminOnboardDesigner = ({ onSuccess }) => {
         <button
           disabled={loading}
           type="submit"
-          className="w-full py-4 bg-brand-accent hover:bg-orange-600 text-white rounded-xl font-bold text-lg flex justify-center items-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+          className="w-full py-4 bg-brand-accent hover:bg-orange-600 text-gray-900 rounded-xl font-bold text-lg flex justify-center items-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
         >
           {loading ? <Loader2 className="animate-spin" /> : "Create VIP Profile"}
         </button>
@@ -2188,74 +2190,30 @@ const AdminDashboard = () => {
     );
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row text-gray-900 font-sans overflow-hidden">
+    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row text-gray-900 font-sans">
       {/* MOBILE NAV */}
-      <nav className="md:hidden fixed bottom-0 w-full bg-white border-t border-gray-200 z-50 flex justify-around p-3 safe-area-bottom shadow-2xl">
-        <button
-          onClick={() => setActiveTab("overview")}
-          className={`flex flex-col items-center gap-1 ${
-            activeTab === "overview" ? "text-orange-500" : "text-gray-500"
-          }`}
-        >
-          <BarChart3 size={20} />
-          <span className="text-[10px]">Overview</span>
-        </button>
-        <button
-          onClick={() => setActiveTab("applications")}
-          className={`flex flex-col items-center gap-1 ${
-            activeTab === "applications" ? "text-orange-500" : "text-gray-500"
-          }`}
-        >
-          <UserPlus size={20} />
-          <span className="text-[10px]">Requests</span>
-        </button>
-        <button
-          onClick={() => setActiveTab("pending")}
-          className={`flex flex-col items-center gap-1 ${
-            activeTab === "pending" ? "text-orange-500" : "text-gray-500"
-          }`}
-        >
-          <Briefcase size={20} />
-          <span className="text-[10px]">Verify</span>
-        </button>
-        <button
-          onClick={() => setActiveTab("inbox")}
-          className={`flex flex-col items-center gap-1 ${
-            activeTab === "inbox" ? "text-orange-500" : "text-gray-500"
-          }`}
-        >
-          <MessageSquare size={20} />
-          <span className="text-[10px]">Inbox</span>
-        </button>
-        {/* NEW: Mobile Video Processing Tab */}
-        <button
-          onClick={() => setActiveTab("video-processing")}
-          className={`flex flex-col items-center gap-1 relative ${
-            activeTab === "video-processing" ? "text-orange-500" : "text-gray-500"
-          }`}
-        >
-          <Video size={20} />
-          <span className="text-[10px]">Videos</span>
-          {stats.videoPending > 0 && (
-            <span className="absolute -top-1 -right-1 bg-amber-500 text-white text-[9px] font-bold px-1 rounded-full">
-              {stats.videoPending}
-            </span>
-          )}
-        </button>
-        {/* NEW: Mobile Onboard Tab */}
-        <button
-          onClick={() => setActiveTab("onboard")}
-          className={`flex flex-col items-center gap-1 ${
-            activeTab === "onboard" ? "text-orange-500" : "text-gray-500"
-          }`}
-        >
-          <Zap size={20} />
-          <span className="text-[10px]">Onboard</span>
-        </button>
+      <nav aria-label="Admin sections" className="md:hidden fixed inset-x-0 bottom-0 z-50 grid grid-cols-7 border-t border-gray-200 bg-white px-1 pt-1 pb-[max(.25rem,env(safe-area-inset-bottom))] shadow-lg">
+        {[
+          { tab: "overview", label: "Overview", icon: BarChart3 },
+          { tab: "applications", label: "Requests", icon: UserPlus },
+          { tab: "pending", label: "Verify", icon: Briefcase },
+          { tab: "active", label: "Active", icon: Users },
+          { tab: "inbox", label: "Inbox", icon: MessageSquare },
+          { tab: "video-processing", label: "Videos", icon: Video },
+          { tab: "onboard", label: "Onboard", icon: Zap },
+        ].map((item) => (
+          <button key={item.tab} type="button" aria-pressed={activeTab === item.tab} onClick={() => setActiveTab(item.tab)}
+            className={`relative flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-[10px] leading-tight ${activeTab === item.tab ? "bg-orange-50 font-bold text-orange-800" : "text-gray-600"}`}>
+            <item.icon size={18} />{item.label}
+            {item.tab === "video-processing" && stats.videoPending > 0 && (
+              <span className="absolute right-0 top-0 rounded-full bg-amber-200 px-1 text-[9px] font-bold text-amber-900">{stats.videoPending}</span>
+            )}
+          </button>
+        ))}
       </nav>
 
       {/* SIDEBAR */}
-      <aside className="hidden md:flex w-72 bg-white border-r border-gray-200 p-6 flex-col h-screen sticky top-0">
+      <aside className="hidden md:flex md:w-52 lg:w-72 shrink-0 bg-white border-r border-gray-200 p-4 lg:p-6 flex-col h-[calc(100dvh-5rem)] sticky top-20 overflow-y-auto">
         <div className="flex items-center gap-3 mb-10 text-orange-500 font-bold text-2xl tracking-tight">
           <ShieldAlert size={28} /> Admin
         </div>
@@ -2372,10 +2330,11 @@ const AdminDashboard = () => {
         </button>
       </aside>
 
-      <main className="flex-1 p-4 md:p-8 overflow-y-auto mb-20 md:mb-0 h-[calc(100vh-60px)] md:h-screen">
-        <header className="mb-8 hidden md:block">
-          <h1 className="text-3xl font-bold text-gray-900 capitalize">
+      <main className="flex-1 min-w-0 p-4 lg:p-8 mb-24 md:mb-0">
+        <header className="mb-4 md:mb-8">
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 capitalize">
             {activeTab === "pending" ? "Verify Profiles" : 
+             activeTab === "active" ? "Active Designers" :
              activeTab === "onboard" ? "VIP Onboarding" : 
              activeTab === "video-processing" ? "Video Processing" :
              activeTab}
@@ -2794,15 +2753,7 @@ const AdminDashboard = () => {
                               {video1 ? (
                                 <>
                                   {embed1 ? (
-                                    <iframe
-                                      src={embed1}
-                                      title="Video 1 Preview"
-                                      className="w-full aspect-video rounded-lg border border-gray-200"
-                                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                      allowFullScreen
-                                      loading="lazy"
-                                      referrerPolicy="strict-origin-when-cross-origin"
-                                    />
+                                    <YouTubePreview embedUrl={embed1} title="Video 1 preview" />
                                   ) : (
                                     <div className="aspect-video bg-gray-200 rounded-lg flex items-center justify-center text-xs text-gray-500 px-3 text-center">
                                       Non-embeddable or external link
@@ -2839,15 +2790,7 @@ const AdminDashboard = () => {
                               {video2 ? (
                                 <>
                                   {embed2 ? (
-                                    <iframe
-                                      src={embed2}
-                                      title="Video 2 Preview"
-                                      className="w-full aspect-video rounded-lg border border-gray-200"
-                                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                      allowFullScreen
-                                      loading="lazy"
-                                      referrerPolicy="strict-origin-when-cross-origin"
-                                    />
+                                    <YouTubePreview embedUrl={embed2} title="Video 2 preview" />
                                   ) : (
                                     <div className="aspect-video bg-gray-200 rounded-lg flex items-center justify-center text-xs text-gray-500 px-3 text-center">
                                       Non-embeddable or external link

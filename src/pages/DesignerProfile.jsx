@@ -1,3 +1,5 @@
+import YouTubePreview from "../components/YouTubePreview";
+import ModalSurface from "../components/ModalSurface";
 import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
@@ -58,6 +60,14 @@ const parseProjectCategory = (catStr) => {
   }
 };
 
+function PortfolioImage({ src, alt, ...props }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+  if (!src || failedSrc === src) {
+    return <span className="inline-flex items-center justify-center bg-gray-100 px-4 py-3 text-sm text-gray-600">Project image unavailable</span>;
+  }
+  return <img {...props} src={src} alt={alt} onError={() => setFailedSrc(src)} />;
+}
+
 // --- SUB-COMPONENT: SIMPLE PUBLIC PROJECT CARD ---
 const PublicProjectCard = ({ project, onClick }) => {
   const images = [...(project.project_images || [])].sort((a, b) => {
@@ -84,8 +94,8 @@ const PublicProjectCard = ({ project, onClick }) => {
     >
       {/* Image Slider */}
       <div className="w-full aspect-video relative bg-gray-100 overflow-hidden shrink-0">
-        <img 
-          src={resolveMediaUrl(images[currentIndex]?.image_url) || "/placeholder.jpg"} 
+        <PortfolioImage
+          src={resolveMediaUrl(images[currentIndex]?.image_url)}
           className="w-full h-full object-cover aspect-video transition-transform duration-300 group-hover:scale-105 hover:scale-105" 
           alt={project.title} 
           loading="lazy"
@@ -96,14 +106,14 @@ const PublicProjectCard = ({ project, onClick }) => {
         {images.length > 1 && (
           <>
             <button
-              onClick={prevImage}
-              className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-white/30 text-white hover:bg-white hover:text-gray-900 rounded-full backdrop-blur-md transition-all z-20 opacity-0 group-hover:opacity-100 shadow-sm"
+              aria-label="Previous project image" onClick={prevImage}
+              className="absolute left-3 top-1/2 -translate-y-1/2 p-3 bg-black/60 text-white hover:bg-white hover:text-gray-900 rounded-full backdrop-blur-md transition-all z-20 opacity-100 pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 shadow-sm"
             >
               <ChevronLeft size={18} />
             </button>
             <button
-              onClick={nextImage}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-white/30 text-white hover:bg-white hover:text-gray-900 rounded-full backdrop-blur-md transition-all z-20 opacity-0 group-hover:opacity-100 shadow-sm"
+              aria-label="Next project image" onClick={nextImage}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-3 bg-black/60 text-white hover:bg-white hover:text-gray-900 rounded-full backdrop-blur-md transition-all z-20 opacity-100 pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 shadow-sm"
             >
               <ChevronRight size={18} />
             </button>
@@ -122,7 +132,11 @@ const PublicProjectCard = ({ project, onClick }) => {
       </div>
 
       <div className="p-5 flex flex-col flex-1">
-        <h3 className="text-gray-900 font-bold text-lg truncate mb-1">{project.title}</h3>
+        <h3 className="text-gray-900 font-bold text-lg mb-1">
+          <button type="button" className="min-h-11 text-left" onClick={(event) => { event.stopPropagation(); onClick(project); }}>
+            {project.title}
+          </button>
+        </h3>
         {project.place && (
           <p className="text-gray-500 text-sm flex items-center gap-1.5 font-medium">
             <MapPin size={14} className="text-brand-accent" /> {project.place}
@@ -176,20 +190,20 @@ const ProjectDetailModal = ({ project, onClose }) => {
     getRoomMaterials(project.room_materials, activeRoom).length > 0;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-gray-900/80 backdrop-blur-md flex items-center justify-center p-2 md:p-6 animate-in fade-in duration-300">
-      <div className="bg-white w-full max-w-[90rem] h-[95vh] md:h-[85vh] rounded-3xl md:rounded-[2.5rem] overflow-hidden flex flex-col-reverse md:flex-row relative shadow-2xl animate-in zoom-in-95 duration-300">
+    <ModalSurface aria-label={project.title} onDismiss={onClose} className="fixed inset-0 z-[100] bg-gray-900/80 backdrop-blur-md flex items-center justify-center p-2 md:p-6 animate-in fade-in duration-300">
+      <div className="bg-white w-full max-w-[90rem] h-[95dvh] md:h-[85dvh] rounded-3xl md:rounded-[2.5rem] overflow-hidden flex flex-col-reverse md:flex-row relative shadow-2xl animate-in zoom-in-95 duration-300">
         
         {/* Close Button */}
         <button 
-          onClick={onClose} 
+          aria-label="Close project" onClick={onClose}
           className="absolute top-4 right-4 md:top-6 md:right-6 z-50 p-2 bg-white text-gray-900 border border-gray-200 md:border-transparent md:bg-white/10 hover:bg-gray-100 md:hover:bg-white md:text-white md:hover:text-gray-900 rounded-full backdrop-blur-md transition-all shadow-lg"
         >
           <X size={24} />
         </button>
 
         {/* LEFT ASIDE: Info & Categories */}
-        <div className="w-full md:w-[35%] lg:w-[30%] bg-gray-50 flex flex-col h-full overflow-y-auto border-r border-gray-200">
-          <div className="p-8 md:p-10 flex-1 flex flex-col">
+        <div className="w-full md:w-[35%] lg:w-[30%] bg-gray-50 flex flex-col min-h-0 md:h-full overflow-y-auto border-r border-gray-200">
+          <div className="p-4 sm:p-8 md:p-10 flex-1 flex flex-col">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight mb-4">{project.title}</h2>
             
             {place && (
@@ -218,7 +232,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
                       onClick={() => handleRoomChange(room)}
                       className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all border ${
                         activeRoom === room 
-                        ? "bg-brand-accent text-white border-brand-accent shadow-md" 
+                        ? "bg-brand-accent text-gray-900 border-brand-accent shadow-md"
                         : "bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-gray-100"
                       }`}
                     >
@@ -248,15 +262,13 @@ const ProjectDetailModal = ({ project, onClose }) => {
         </div>
 
         {/* RIGHT MAIN: Image Viewer (Theater Mode) */}
-        <div className="w-full md:w-[65%] lg:w-[70%] bg-gray-950 relative flex flex-col min-h-[55vh] h-[55vh] md:h-full">
+        <div className="w-full md:w-[65%] lg:w-[70%] bg-gray-950 relative flex flex-col shrink-0 h-[46dvh] md:h-full">
           <div className="flex-1 relative flex items-center justify-center p-4 md:p-8 overflow-hidden">
-            <img 
-              src={resolveMediaUrl(displayImages[currentIndex]?.image_url) || "/placeholder.jpg"} 
-              alt={project.title}
-              className=" h-full object-cover cursor-pointer hover:opacity-90 transition-opacity rounded-xl shadow-2xl animate-in fade-in duration-500"
-              loading="lazy"
-              onClick={() => setIsFullscreen(true)}
-            />
+            <button type="button" aria-label="View image fullscreen" onClick={() => setIsFullscreen(true)}
+              className="flex h-full w-full items-center justify-center rounded-lg hover:opacity-90">
+              <PortfolioImage src={resolveMediaUrl(displayImages[currentIndex]?.image_url)} alt={project.title}
+                className="max-h-full max-w-full object-contain" loading="lazy" />
+            </button>
             
             {displayImages[currentIndex]?.room_category && (
                <div className="absolute top-6 left-6 bg-black/50 backdrop-blur-md text-white text-xs font-bold px-4 py-2 rounded-lg border border-white/10 tracking-wider uppercase">
@@ -267,13 +279,13 @@ const ProjectDetailModal = ({ project, onClose }) => {
             {displayImages.length > 1 && (
               <>
                 <button
-                  onClick={prevImage}
+                  aria-label="Previous project image" onClick={prevImage}
                   className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 p-3 bg-black/40 text-white hover:bg-white hover:text-gray-900 rounded-full backdrop-blur-md transition-all z-20 shadow-lg border border-white/10"
                 >
                   <ChevronLeft size={24} />
                 </button>
                 <button
-                  onClick={nextImage}
+                  aria-label="Next project image" onClick={nextImage}
                   className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 p-3 bg-black/40 text-white hover:bg-white hover:text-gray-900 rounded-full backdrop-blur-md transition-all z-20 shadow-lg border border-white/10"
                 >
                   <ChevronRight size={24} />
@@ -292,7 +304,7 @@ const ProjectDetailModal = ({ project, onClose }) => {
                     currentIndex === idx ? "border-brand-accent opacity-100" : "border-transparent opacity-40 hover:opacity-100"
                   }`}
                 >
-                  <img src={resolveMediaUrl(img.image_url)} className="w-full h-full object-cover" alt={`thumb-${idx}`} loading="lazy" />
+                  <img src={resolveMediaUrl(img.image_url)} className="w-full h-full object-cover" alt={`Project image ${idx + 1}`} loading="lazy" />
                 </button>
               ))}
             </div>
@@ -302,9 +314,9 @@ const ProjectDetailModal = ({ project, onClose }) => {
 
       {/* FULLSCREEN LIGHTBOX OVERLAY */}
       {isFullscreen && (
-        <div className="fixed inset-0 z-[300] bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 md:p-8 animate-in fade-in duration-300">
+        <ModalSurface aria-label="Fullscreen project image" onDismiss={() => setIsFullscreen(false)} className="fixed inset-0 z-[300] bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 md:p-8 animate-in fade-in duration-300">
           <button 
-            onClick={(e) => { e.stopPropagation(); setIsFullscreen(false); }} 
+            aria-label="Close fullscreen image" onClick={(e) => { e.stopPropagation(); setIsFullscreen(false); }}
             className="absolute top-6 right-6 z-50 p-3 bg-white/10 text-white hover:bg-white hover:text-gray-900 rounded-full backdrop-blur-md transition-all shadow-lg"
           >
             <X size={24}/>
@@ -313,13 +325,13 @@ const ProjectDetailModal = ({ project, onClose }) => {
           {displayImages.length > 1 && (
             <>
               <button
-                onClick={(e) => { e.stopPropagation(); prevImage(); }}
+                aria-label="Previous image" onClick={(e) => { e.stopPropagation(); prevImage(); }}
                 className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 p-4 bg-white/10 text-white hover:bg-white hover:text-gray-900 rounded-full backdrop-blur-md transition-all z-50 shadow-lg"
               >
                 <ChevronLeft size={28}/>
               </button>
               <button
-                onClick={(e) => { e.stopPropagation(); nextImage(); }}
+                aria-label="Next image" onClick={(e) => { e.stopPropagation(); nextImage(); }}
                 className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 p-4 bg-white/10 text-white hover:bg-white hover:text-gray-900 rounded-full backdrop-blur-md transition-all z-50 shadow-lg"
               >
                 <ChevronRight size={28}/>
@@ -327,15 +339,15 @@ const ProjectDetailModal = ({ project, onClose }) => {
             </>
           )}
 
-          <img 
-            src={resolveMediaUrl(displayImages[currentIndex]?.image_url) || "/placeholder.jpg"} 
+          <PortfolioImage
+            src={resolveMediaUrl(displayImages[currentIndex]?.image_url)}
             alt="Fullscreen View"
             className="max-w-full max-h-full object-contain animate-in zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           />
-        </div>
+        </ModalSurface>
       )}
-    </div>
+    </ModalSurface>
   );
 };
 
@@ -439,7 +451,7 @@ const ReviewsSection = ({ designerId, currentUser, connectionStatus, onReviewSub
           ></textarea>
           <button
             disabled={submitting}
-            className="px-6 py-2 bg-brand-accent text-white font-bold rounded-lg hover:bg-orange-600 transition-colors flex items-center gap-2 disabled:opacity-50"
+            className="px-6 py-2 bg-brand-accent text-gray-900 font-bold rounded-lg hover:bg-orange-600 transition-colors flex items-center gap-2 disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="animate-spin" size={18} />
@@ -758,7 +770,7 @@ const DesignerProfile = () => {
       initial="hidden" 
       animate="visible" 
       variants={containerVariants}
-      className="min-h-screen bg-gray-50 px-4 py-4 md:px-8 md:py-6 overflow-hidden"
+      className="min-h-screen bg-gray-50 px-4 py-4 md:px-8 md:py-6 pb-24 md:pb-6 overflow-hidden"
     >
       <SEO 
         title={`${firmName} | Top Designer in ${designer.city || 'India'}`} 
@@ -798,10 +810,10 @@ const DesignerProfile = () => {
                   <h1 className="text-2xl md:text-4xl font-bold text-gray-900 flex flex-wrap items-center justify-center md:justify-start gap-3">
                     {designer.name}
                     {designer.is_verified && (
-                      <CheckCircle size={28} className="text-brand-accent" />
+                      <CheckCircle role="img" aria-label="Verified designer" size={28} className="text-brand-accent" />
                     )}
                     {designer.featured_status === "featured" && (
-                      <span className="text-xs bg-green-500/20 text-green-600 border border-green-500/50 px-3 py-1 rounded-full font-bold uppercase tracking-wider">
+                      <span className="text-xs bg-green-500/20 text-green-800 border border-green-500/50 px-3 py-1 rounded-full font-bold uppercase tracking-wider">
                         Featured
                       </span>
                     )}
@@ -816,7 +828,7 @@ const DesignerProfile = () => {
                           ? "bg-blue-50 text-blue-700 border-blue-200"
                           : designer.designer_type === "both"
                           ? "bg-purple-50 text-purple-700 border-purple-200"
-                          : "bg-brand-accent/10 text-brand-accent border-brand-accent/20"
+                          : "bg-brand-accent/10 text-orange-700 border-brand-accent/20"
                       }`}
                     >
                       {designer.designer_type === "commercial" ? (
@@ -841,7 +853,7 @@ const DesignerProfile = () => {
                   {connection?.status && ["pending", "on_hold", "hold", "accepted", "active"].includes(connection.status) ? (
                     <button
                       onClick={() => navigate("/connect")}
-                      className="w-full md:w-auto px-6 py-3 bg-brand-accent/10 hover:bg-brand-accent/20 text-brand-accent border border-brand-accent/30 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors min-h-[48px]"
+                      className="w-full md:w-auto px-6 py-3 bg-brand-accent/10 hover:bg-brand-accent/20 text-orange-800 border border-brand-accent/30 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors min-h-[48px]"
                     >
                       <CheckCircle size={18} /> Go to Connections
                     </button>
@@ -853,7 +865,7 @@ const DesignerProfile = () => {
                         setShowLeadWizard(true);
                       }}
                       disabled={isSending}
-                      className="w-full md:w-auto px-8 py-3 bg-brand-accent hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 min-h-[48px]"
+                      className="w-full md:w-auto px-8 py-3 bg-brand-accent hover:bg-orange-600 text-gray-900 font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 min-h-[48px]"
                     >
                       {isSending ? (
                         <Loader2 className="animate-spin" />
@@ -864,7 +876,7 @@ const DesignerProfile = () => {
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-8 mt-4 border-t border-gray-200 pt-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-8 mt-4 border-t border-gray-200 pt-4">
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-bold mb-1">
                     Experience
@@ -876,7 +888,7 @@ const DesignerProfile = () => {
                       : "Fresher"}
                   </p>
                 </div>
-                <div className="w-px h-8 bg-gray-200"></div>
+                <div className="hidden sm:block w-px h-8 bg-gray-200"></div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-bold mb-1">
                     Rating
@@ -892,7 +904,7 @@ const DesignerProfile = () => {
                       : "New"}
                   </div>
                 </div>
-                <div className="w-px h-8 bg-gray-200"></div>
+                <div className="hidden sm:block w-px h-8 bg-gray-200"></div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase font-bold mb-1">
                     Portfolio
@@ -966,39 +978,13 @@ const DesignerProfile = () => {
 
           {/* --- VIDEO SECTION --- */}
           {designer?.videos_approved && (publishedVideo1Url || publishedVideo2Url) && (
-            <motion.div variants={itemVariants} className="bg-white border border-gray-100 rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow">
+            <motion.div variants={itemVariants} className="bg-white border border-gray-100 rounded-3xl p-4 sm:p-8 shadow-sm hover:shadow-md transition-shadow">
               <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                 <Play size={24} className="text-brand-accent" /> Video Showcase
               </h2>
               <div className={`grid grid-cols-1 ${publishedVideo1Url && publishedVideo2Url ? "md:grid-cols-2" : "max-w-3xl"} gap-6`}>
-                {publishedVideo1Url && (
-                  <div className="space-y-2">
-                    <div className="aspect-video bg-black rounded-2xl overflow-hidden border border-gray-200 shadow-md">
-                      <iframe
-                        src={publishedVideo1Url}
-                        className="w-full h-full"
-                        title="Designer video showcase 1"
-                        allowFullScreen
-                        loading="lazy"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                      ></iframe>
-                    </div>
-                  </div>
-                )}
-                {publishedVideo2Url && (
-                  <div className="space-y-2">
-                    <div className="aspect-video bg-black rounded-2xl overflow-hidden border border-gray-200 shadow-md">
-                      <iframe
-                        src={publishedVideo2Url}
-                        className="w-full h-full"
-                        title="Designer video showcase 2"
-                        allowFullScreen
-                        loading="lazy"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                      ></iframe>
-                    </div>
-                  </div>
-                )}
+                {publishedVideo1Url && <YouTubePreview embedUrl={publishedVideo1Url} title="Designer video showcase 1" />}
+                {publishedVideo2Url && <YouTubePreview embedUrl={publishedVideo2Url} title="Designer video showcase 2" />}
               </div>
             </motion.div>
           )}
@@ -1040,7 +1026,7 @@ const DesignerProfile = () => {
                 </div>
                 <button
                   onClick={() => navigate("/connect")}
-                  className="w-full py-3.5 bg-brand-accent hover:bg-orange-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                  className="w-full py-3.5 bg-brand-accent hover:bg-orange-600 text-gray-900 rounded-xl font-bold flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
                 >
                   <ArrowRight size={16} /> Go to Connections
                 </button>
@@ -1059,7 +1045,7 @@ const DesignerProfile = () => {
                 <button
                   onClick={() => currentUser ? setShowLeadWizard(true) : navigate("/login")}
                   disabled={isSending}
-                  className="w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 bg-brand-accent hover:bg-orange-600 text-white shadow-lg transition-all"
+                  className="w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 bg-brand-accent hover:bg-orange-600 text-gray-900 shadow-lg transition-all"
                 >
                   {isSending ? (
                     <Loader2 className="animate-spin" />
@@ -1076,7 +1062,7 @@ const DesignerProfile = () => {
       {/* MOBILE STICKY ACTION BAR */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-md border-t border-gray-200 z-40 shadow-2xl">
         {connection?.status && ["pending", "on_hold", "hold", "accepted", "active"].includes(connection.status) ? (
-          <button onClick={() => navigate("/connect")} className="w-full py-3 bg-brand-accent text-white rounded-xl font-bold flex items-center justify-center gap-2 min-h-[48px]">
+          <button onClick={() => navigate("/connect")} className="w-full py-3 bg-brand-accent text-gray-900 rounded-xl font-bold flex items-center justify-center gap-2 min-h-[48px]">
             <CheckCircle size={18} /> Go to Connections
           </button>
         ) : (
@@ -1087,7 +1073,7 @@ const DesignerProfile = () => {
               setShowLeadWizard(true);
             }}
             disabled={isSending}
-            className="w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 min-h-[48px] bg-brand-accent text-white shadow-lg"
+            className="w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 min-h-[48px] bg-brand-accent text-gray-900 shadow-lg"
           >
             {isSending ? <Loader2 className="animate-spin" /> : "Connect Now"}
           </button>

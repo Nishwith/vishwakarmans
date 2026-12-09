@@ -1,3 +1,5 @@
+import YouTubePreview from "../components/YouTubePreview";
+import ModalSurface from "../components/ModalSurface";
 import React, { useEffect, useState } from "react";
 import { useSearchParams, Link, useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
@@ -186,7 +188,7 @@ const CompareDesigners = () => {
   if (designers.length === 0) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <div className="bg-white border border-gray-200 rounded-3xl p-10 shadow-sm">
+        <div className="bg-white border border-gray-200 rounded-3xl p-5 sm:p-10 shadow-sm">
           <Sparkles className="mx-auto text-brand-accent mb-4" size={40} />
           <h2 className="text-2xl font-bold text-gray-900 mb-2">No Designers Selected</h2>
           <p className="text-gray-500 text-sm mb-6 max-w-md mx-auto">
@@ -194,7 +196,7 @@ const CompareDesigners = () => {
           </p>
           <Link
             to="/designers"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent text-white font-bold rounded-xl shadow-md hover:bg-orange-600 transition-all"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent text-gray-900 font-bold rounded-xl shadow-md hover:bg-orange-600 transition-all"
           >
             <ArrowLeft size={16} /> Browse Designers
           </Link>
@@ -231,7 +233,7 @@ const CompareDesigners = () => {
 
         {/* COMPARISON TABLE */}
         <div className="bg-white border border-gray-200 rounded-3xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
+          <div role="region" aria-label="Designer comparison table" tabIndex={0} className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[650px]">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50/70">
@@ -269,7 +271,7 @@ const CompareDesigners = () => {
                         </div>
                         <Link
                           to={`/designers/${designer.id}`}
-                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-brand-accent text-white font-bold text-xs rounded-xl shadow-xs hover:bg-orange-600 transition-colors w-full"
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-brand-accent text-gray-900 font-bold text-xs rounded-xl shadow-xs hover:bg-orange-600 transition-colors w-full"
                         >
                           View Profile <ArrowRight size={13} />
                         </Link>
@@ -487,21 +489,13 @@ const CompareDesigners = () => {
                     return (
                       <td key={d.id} className="p-6">
                         {videos.length > 0 ? (
-                          <div className="flex flex-col gap-3 max-w-xs">
+                          <div className="flex min-w-[200px] max-w-xs flex-col gap-3">
                             {videos.map((vUrl, idx) => {
                               const embedUrl = getYouTubeEmbedUrl(vUrl);
                               return (
                                 <div key={idx} className="space-y-1">
                                   {embedUrl ? (
-                                    <iframe
-                                      src={embedUrl}
-                                      title={`Video ${idx + 1}`}
-                                      className="w-full aspect-video rounded-xl border border-gray-200"
-                                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                      allowFullScreen
-                                      loading="lazy"
-                                      referrerPolicy="strict-origin-when-cross-origin"
-                                    />
+                                    <YouTubePreview embedUrl={embedUrl} title={`Video ${idx + 1}`} />
                                   ) : (
                                     <a
                                       href={vUrl}
@@ -531,7 +525,7 @@ const CompareDesigners = () => {
 
       {/* FULL-SCREEN PORTFOLIO IMAGE CAROUSEL OVERLAY */}
       {previewModal.isOpen && previewModal.images.length > 0 && (
-        <div
+        <ModalSurface onDismiss={closePreview}
           role="dialog"
           aria-modal="true"
           aria-label="Portfolio Image Preview"
@@ -634,11 +628,11 @@ const CompareDesigners = () => {
               ))}
             </div>
           )}
-        </div>
+        </ModalSurface>
       )}
       {/* ALL-DESIGNERS MATERIALS COMPARISON MODAL */}
       {materialsModalOpen && (
-        <div
+        <ModalSurface onDismiss={() => setMaterialsModalOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-label="Materials Used Comparison"
@@ -737,7 +731,7 @@ const CompareDesigners = () => {
               </button>
             </div>
           </div>
-        </div>
+        </ModalSurface>
       )}
     </div>
   );

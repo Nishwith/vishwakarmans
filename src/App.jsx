@@ -35,7 +35,7 @@ const AdminDashboard = React.lazy(() => import("./pages/AdminDashboard"));
 const DesignerDashboard = React.lazy(() => import("./pages/DesignerDashboard"));
 
 const PageLoader = () => (
-  <div className="min-h-[60vh] flex flex-col items-center justify-center">
+  <div role="status" aria-label="Loading page" className="min-h-[60vh] flex flex-col items-center justify-center">
     <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-brand-accent"></div>
   </div>
 );
@@ -94,8 +94,9 @@ function App() {
           success: { iconTheme: { primary: "#ff7f00", secondary: "#fff" } },
         }}
       />
+      <a className="skip-link" href="#page-content">Skip to content</a>
       <Navbar />
-      <div className="overflow-x-hidden min-h-screen">
+      <div id="page-content" tabIndex={-1} className="min-h-screen">
         <OnboardingGuard>
           <Suspense fallback={<PageLoader />}>
             <Routes>

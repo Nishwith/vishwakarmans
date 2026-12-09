@@ -1,3 +1,4 @@
+import ModalSurface from "./ModalSurface";
 import React, { useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
@@ -58,22 +59,22 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
+    <ModalSurface aria-label="Project brief" onDismiss={onClose} className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
       >
         {/* Header */}
-        <div className="bg-gray-50 border-b border-gray-100 p-6 flex justify-between items-center shrink-0">
+        <div className="bg-gray-50 border-b border-gray-100 p-4 sm:p-6 flex justify-between items-center shrink-0">
           <div>
             <h2 className="text-xl font-bold text-gray-900">Project Brief</h2>
             <p className="text-sm text-gray-500 mt-1">
               Share details with <span className="font-bold">{designerName}</span>
             </p>
           </div>
-          <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-900 bg-white rounded-full border border-gray-200 shadow-sm transition-colors">
+          <button aria-label="Close project brief" onClick={onClose} className="p-2 text-gray-400 hover:text-gray-900 bg-white rounded-full border border-gray-200 shadow-sm transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -89,7 +90,7 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
         </div>
 
         {/* Content Area */}
-        <div className="p-8 flex-1 overflow-y-auto relative min-h-[360px]">
+        <div className="flex-1 overflow-y-auto relative min-h-0 sm:min-h-[min(360px,45dvh)]">
           <AnimatePresence mode="wait" custom={1}>
             <motion.div
               key={currentStep}
@@ -98,7 +99,7 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="absolute inset-0 p-8"
+              className="relative p-4 sm:p-8"
             >
               {/* Step 1: Scope */}
               {currentStep === 1 && (
@@ -110,6 +111,7 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
                     {scopes.map((s) => (
                       <button
                         key={s}
+                        aria-pressed={formData.scope === s}
                         onClick={() => setFormData({ ...formData, scope: s })}
                         className={`p-4 rounded-xl text-sm font-bold border-2 transition-all text-left ${
                           formData.scope === s
@@ -134,6 +136,7 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
                     {styles.map((s) => (
                       <button
                         key={s}
+                        aria-pressed={formData.style === s}
                         onClick={() => setFormData({ ...formData, style: s })}
                         className={`p-4 rounded-xl text-center font-bold border-2 transition-all ${
                           formData.style === s
@@ -158,6 +161,7 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
                     {budgets.map((b) => (
                       <button
                         key={b}
+                        aria-pressed={formData.budget === b}
                         onClick={() => setFormData({ ...formData, budget: b })}
                         className={`p-4 rounded-xl text-left font-bold border-2 transition-all ${
                           formData.budget === b
@@ -182,6 +186,7 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
                     {timelines.map((t) => (
                       <button
                         key={t}
+                        aria-pressed={formData.timeline === t}
                         onClick={() => setFormData({ ...formData, timeline: t })}
                         className={`p-4 rounded-xl text-center font-bold border-2 transition-all ${
                           formData.timeline === t
@@ -205,7 +210,7 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
                   <p className="text-gray-500 mb-4 text-sm">
                     Tell the designer a bit more about your vision (optional but recommended).
                   </p>
-                  <textarea
+                  <textarea aria-label="Project message"
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="E.g., We just bought a new apartment and want a complete overhaul of the living and kitchen area..."
@@ -218,7 +223,7 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
         </div>
 
         {/* Footer Actions */}
-        <div className="p-6 border-t border-gray-100 bg-gray-50 flex items-center justify-between shrink-0">
+        <div className="p-3 sm:p-6 border-t border-gray-100 bg-gray-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
           {currentStep > 1 ? (
             <button
               onClick={handlePrev}
@@ -243,7 +248,7 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
             <button
               onClick={handleComplete}
               disabled={isSubmitting}
-              className="flex items-center gap-2 bg-brand-accent text-white px-8 py-3 rounded-xl font-bold hover:bg-orange-600 transition-colors shadow-lg shadow-orange-500/30"
+              className="flex items-center gap-2 bg-brand-accent text-gray-900 px-8 py-3 rounded-xl font-bold hover:bg-orange-600 transition-colors shadow-lg shadow-orange-500/30"
             >
               {isSubmitting ? (
                 <><Loader2 className="animate-spin" size={20} /> Sending...</>
@@ -254,7 +259,7 @@ const LeadWizardModal = ({ isOpen, onClose, onSubmit, isSubmitting, designerName
           )}
         </div>
       </motion.div>
-    </div>
+    </ModalSurface>
   );
 };
 
